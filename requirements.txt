@@ -1,0 +1,8 @@
+# VPCM TCP服务器依赖
+
+# HTTP客户端（用于调用讯飞云API）
+aiohttp>=3.8.0
+
+# 注意：uvloop不支持Windows，已移除
+# Linux/macOS系统可选择性安装：
+# pip install uvloop>=0.17.0

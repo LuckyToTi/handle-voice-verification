@@ -6,20 +6,12 @@ SVP（Simplified Voice Protocol）声纹验证服务器，使用简化协议实�
 
 - **性能提升 20 倍** - 协议开销仅 28 字节（0.13%）
 - **紧凑格式** - 单一头 + JSON 用户信息 + 音频数据
-- **TCP 透传模式** - 减少网络传输开销
-- **Windows 服务支持** - 支持开机自启动
 
-> **历史说明**: 项目早期使用 VPCM 协议（支持分包传输），现已优化为 SVP 协议，大幅提升性能。VPCM 相关文件保留用于参考。
+> **说明**: 项目早期使用 VPCM 协议（支持分包传输），现已优化为 SVP 协议，大幅提升性能。VPCM 相关文件保留用于参考。
 
-## 🚀 核心特性
+## VPCM协议说明
 
-- **VPCM协议**: 自定义二进制协议，支持48包（或更多）分包传输
-- **大数据支持**: 突破HTTP 8KB限制，支持64KB音频数据传输
-- **CRC32校验**: 确保数据传输完整性
-- **并发处理**: 支持100+客户端并发连接
-- **实时统计**: 传输速率、成功率、CRC错误率等监控
-
-## 📋 系统架构
+## 系统架构
 
 ```
 ┌─────────────────┐    VPCM Protocol     ┌─────────────────┐    HTTP API     ┌──────────────┐
@@ -44,7 +36,7 @@ SVP（Simplified Voice Protocol）声纹验证服务器，使用简化协议实�
 - **验证引擎**: 讯飞云声纹验证API
 - **并发模型**: asyncio (异步IO)
 
-## 📁 核心组件
+## 核心组件
 
 ### VPCM协议组件
 | 文件名 | 功能描述 |
@@ -60,7 +52,7 @@ SVP（Simplified Voice Protocol）声纹验证服务器，使用简化协议实�
 | `audio_converter.py` | PCM到MP3音频格式转换 |
 | `logger_config.py` | 日志配置，支持生产/开发环境 |
 
-## 🔧 VPCM协议详解
+##  VPCM协议详解
 
 ### 协议概述
 VPCM (Voice PCM Protocol) 是为E27V 4G模块设计的自定义二进制协议，用于传输大容量音频数据。
@@ -160,7 +152,7 @@ typedef struct __attribute__((packed)) {
 | FLAG_COMPRESSED | 0x04 | 压缩标志 |
 | FLAG_ENCRYPTED | 0x08 | 加密标志 |
 
-## 🚀 快速开始
+## 快速开始
 
 ### 1. 环境准备
 
@@ -226,94 +218,3 @@ VPCM协议声纹验证功能测试
 响应: {"success": true, "score": 0.85, "isMatch": true, ...}
 传输统计: 395.1KB in 2.34s (169.1 KB/s)
 ```
-
-## 📊 性能指标
-
-| 指标 | 数值 | 说明 |
-|------|------|----- |
-| 单个音频处理时间 | < 3秒 | 包含网络传输和API调用 |
-| 并发连接数 | 100+ | 异步IO模型 |
-| 内存占用 | < 50MB | 基础运行 |
-| 传输速率 | 150-200 KB/s | 实际测试值 |
-| CRC错误率 | < 0.1% | 网络环境良好时 |
-| 包丢失恢复 | 自动重传 | TCP层面保证 |
-
-## 🔧 故障排查
-
-### 常见问题
-
-#### 1. **端口被占用**
-```bash
-# 错误: [WinError 10048] address already in use
-# 解决: 更换端口或杀死占用进程
-python voiceprint_verification_server_vpcm.py --port 16999
-```
-
-#### 2. **CRC32校验失败**
-```
-ERROR - CRC32校验失败: received=0x..., calculated=0x...
-```
-**原因**: 网络传输错误
-**解决**:
-- 检查网络稳定性
-- 确认分包大小不超过1460字节
-- 验证CRC32计算实现
-
-#### 3. **数据包不完整**
-```
-WARNING - 数据包不完整: 118 < 122
-```
-**原因**: 响应包缺少CRC32
-**解决**: 确保create_response方法包含CRC32计算
-
-#### 4. **JSON解析失败**
-```
-ERROR - JSON解析失败: Unterminated string
-```
-**原因**: user_info字段被截断
-**解决**: 确保user_info不超过255字节
-
-### 调试技巧
-
-#### 1. 启用详细日志
-```bash
-set ENVIRONMENT=development
-python voiceprint_verification_server_vpcm.py
-```
-
-#### 2. 查看传输统计
-服务器会定期输出统计信息：
-```
-============================================================
-服务器运行统计
-运行时间: 3600s
-总连接数: 150
-活跃连接: 5
-总包数: 41,250
-音频数据: 15.7MB
-CRC错误: 0
-成功率: 99.8%
-平均速率: 4.4 KB/s
-============================================================
-```
-
-## 📂 目录结构
-
-```
-handleVoiceVerification/
-├── voiceprint_verification_server_vpcm.py    # VPCM协议TCP服务器
-├── vpcm_protocol.py                         # VPCM协议核心实现
-├── voiceprint_verification_test_vpcm.py     # VPCM测试客户端
-├── voiceprint_verifier.py                   # 讯飞云API封装
-├── audio_converter.py                       # 音频转换
-├── logger_config.py                         # 日志配置
-├── README.md                               # 本文档
-├── logs/                                   # 日志目录
-│   └── voiceprint_vpcm_server_*.log
-├── ffmpeg-master-latest-win64-gpl-shared/   # ffmpeg二进制
-└── test.pcm                                # 测试音频文件
-```
-
----
-
-**注意**: VPCM协议是专为E27V 4G模块优化的自定义协议，如需适配其他模块，请调整MSS限制参数。
